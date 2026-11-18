@@ -322,6 +322,35 @@ Modify the webpage so that:
 - All text is centred.
 
 Take a screenshot of your result once you are happy with it.
+
+### Exercise 1b — Try it in a plain text editor
+
+::: callout-warning
+## Exercise 1b
+
+VS Code is convenient, but it is not required. An HTML, CSS or JavaScript file is just a text file, so any text editor can edit it. Let's prove that.
+
+1.  Make a **copy** of your template folder and name it `session1-texteditor`.
+2.  Open `style.css` in a plain text editor instead of VS Code:
+    - **Windows:** Notepad (or [Notepad++](https://notepad-plus-plus.org/), if installed)
+    - **Mac:** TextEdit. First choose **Format → Make Plain Text** (`Shift+Cmd+T`), otherwise it saves a rich-text file that won't work.
+3.  Make two changes: set the title colour to `green`, and change the page background to `lightyellow`. Save the file.
+4.  Open the folder, and **double-click `index.html`** to open it in your browser. You'll see the page at an address starting with `file://`.
+5.  Change something else in `style.css`, save, then go to the browser tab and **refresh** (`F5` or `Cmd+R`). The change should appear.
+:::
+
+::: {.callout-note}
+## What did Live Server do for you?
+With Live Server in VS Code the browser refreshed automatically each time you saved. Here you did it by hand: save, switch to the browser, refresh. Same files, same result. VS Code just saves time, and adds colour-coding, error hints and autocomplete.
+:::
+
+::: {.callout-tip collapse="true"}
+## Click if it doesn't work
+- **Notepad adds `.txt`:** if your file is called `style.css.txt`, it saved as a text file. In "Save as", set *Save as type* to **All files**. In File Explorer, turn on **View → File name extensions** to check.
+- **TextEdit shows code with no colour and the page looks unstyled:** you may have saved as rich text. Redo *Make Plain Text* and save again.
+- **Nothing changes in the browser:** make sure you edited the file inside the *copied* folder, saved it, and refreshed the page you opened from that same folder.
+:::
+
 :::
 
 ------------------------------------------------------------------------
