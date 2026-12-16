@@ -53,25 +53,31 @@ By the end of this session you will be able to:
 | **`data` and `on_finish`** (Session 2, Parts 1 & 3) | Unchanged, still how we tag and score trials |
 | **The spread operator `...`** (Session 2, Part 2) | Contrasted in Session 3 with a *new* case where you do **not** use it, see Part 1 |
 
+::: {.callout-note}
+## Debugging reminder: the browser console is still your best friend
+Everything from Session 2's debugging section still applies. When something doesn't work, open the console first (**F12 → Console**). The most common errors this session are: a plugin not defined (`jsPsychPreload is not defined`) because a `<script>` tag is missing from `<head>`; a `timeline_variables` block that shows the same image every trial because `jsPsych.timelineVariable("image")` was written as a plain string instead; and a `localSave()` that never fires because the whole-experiment `on_finish` was added to a trial rather than to `initJsPsych()`. In every case, the console error message points directly at the line causing the problem.
+:::
+
 ### Getting set up
 
-Open Session 3's template folder. `experiment.html` already contains your finished Session 2 experiment and this is today's starting point.
+Open Session 3's template folder in VS Code, and start Live Server on `experiment.html`, as in Sessions 1 and 2. `experiment.html` already contains your finished Session 2 experiment and this is today's starting point. The demo files are only needed for the optional parts and bonus sections.
 
 ```
 session3-template/
-├── experiment.html                   <- your Session 2 experiment; extend this today
-├── checkpoint_1_timeline_variables.html <- reference: end of Part 1
-├── checkpoint_2_preload.html          <- reference: end of Part 2
-├── checkpoint_3_participant_data.html <- reference: end of Part 3
-├── checkpoint_4_debrief.html          <- reference: end of Part 4 (full experiment)
-├── images/                           <- same circle/square stimuli as Session 2
-└── jspsych/                          <- jsPsych library, now with 2 new plugins
+├── experiment.html               <- your Session 2 experiment; extend this today
+├── images/                       <- same circle/square stimuli as Session 2
+├── jspsych/                      <- jsPsych 8.2.3 and (almost) all of its plugins
+├── consent/
+│   ├── informed_consent_en.html  <- full consent page (Part 3.0.1)
+│   └── erasmus_logo_placeholder.png
+├── consent_external_demo.html    <- demo for Part 3.0.1
+├── timestamp_filename_demo.html  <- demo for Part 3.3.2
+├── browser_check_demo.html       <- demo for the browser-check bonus
+├── adaptive_practice_demo.html   <- demo for the adaptive logic bonus
+└── counterbalance_demo.html      <- demo for the counterbalancing bonus
 ```
 
-::: {.callout-important}
-## How to use the checkpoint files
-Same as Session 2: try building each part yourself first, and only open a checkpoint file if you get stuck or want to compare your approach.
-:::
+Reference solutions for each exercise (the `solution_part*.html` files, plus the challenge) are posted on the [Templates & Materials](../materials.qmd) page the day after the practical. Try building each part yourself first, and only consult a solution if you get stuck or want to compare your approach.
 
 ### New plugins today
 
@@ -83,6 +89,8 @@ Just like Part 4 of Session 1, every jsPsych plugin needs its own `<script>` tag
 | `survey-text` | Part 3 | `<script src="jspsych/plugin-survey-text.js"></script>` |
 | `external-html` *(optional)* | Part 3.0.1 | `<script src="jspsych/plugin-external-html.js"></script>` |
 | `browser-check` *(optional)* | Bonus | `<script src="jspsych/plugin-browser-check.js"></script>` |
+
+The `jspsych/` folder now contains **all** the official plugins, so you can explore others (e.g. `image-button-response`, `survey-multi-choice`, `sketchpad`) without downloading anything. Remember that a plugin file being in the folder is not enough: it only works once you add its own `<script src="jspsych/plugin-….js"></script>` line to your page. The plugins starting with `tobii` or `webgazer`, and the `extension-` files, need extra hardware or libraries, so ignore those for now.
 
 ---
 
@@ -204,7 +212,7 @@ In `experiment.html`, replace your Session 2 loops with timeline variables:
 3. Update your `timeline` array so `practice_procedure` and `main_procedure` are included directly (i.e., no `...`).
 4. Run the experiment and confirm it behaves exactly like your Session 2 version (fixation cross included), just built differently underneath.
 
-Compare your result to `checkpoint_1_timeline_variables.html` when you're done.
+When you're done, compare your result to `solution_part1_timeline_variables.html` in the solutions posted the day after the practical.
 :::
 
 ---
@@ -262,7 +270,7 @@ If the preload screen seems to hang, check your image file paths carefully. A si
 ## Exercise 2
 Add preloading to your Exercise 1 experiment: build `all_image_paths` with a `for` loop, define `preload_trial`, and add it as the first item in your timeline.
 
-Compare your result to `checkpoint_2_preload.html` when you're done.
+When you're done, compare your result to `solution_part2_preload.html` in the solutions posted the day after the practical.
 :::
 
 ---
@@ -326,7 +334,13 @@ const consent_trial = {
 
 `url` points to the HTML file to load and display, exactly as written, which includes its own `<style>`, images, and buttons. `cont_btn` is the `id` of the button *inside that file* that the participant must click to move on and jsPsych waits until it's clicked, however long that takes.
 
+::: {.callout-note}
+## Run this one through Live Server
+`external-html` loads the consent file through the browser, which normally only works when the page is served by Live Server (an address starting with `http://127.0.0.1:5500/`). If you open `experiment.html` by double-clicking it (an address starting with `file://`), the browser will usually refuse to load the consent page.
+:::
+
 A full example consent page, adapted for this course (Erasmus University Rotterdam, with placeholder researcher contact details you should replace before real use), is provided in `consent/informed_consent_en.html`, along with a small working demo in `consent_external_demo.html`.
+
 
 ::: {.callout-important}
 ## Before using this for a real study
@@ -354,14 +368,27 @@ const participant_info_trial = {
 
 ::: {.callout-important}
 ## A note on participant IDs
-Ask for an anonymous code (a number, or a random string), never a name or email address. This keeps your data anonymized and it's worth building as a habit now, since it matters even more once you're collecting data from real participants in Session 4.
+Give participants an anonymous code (a number, or a random string), never a name or email address. This keeps your data anonymized and it's worth building as a habit now, since it matters even more once you're collecting data from real participants in Session 4.
 :::
 
 ### 3.2 Tagging every trial with the participant ID
 
+Before seeing how to do this, it's worth understanding what `jsPsych.data` actually is because it's doing something that might seem surprising at first.
+
+#### What is `jsPsych.data`?
+
+`jsPsych.data` is a **central data store** that jsPsych maintains automatically, behind the scenes, throughout the entire experiment. Every time any trial finishes (a fixation cross, an instructions screen, a stimulus trial, anything) jsPsych automatically appends a record of that trial to this store. You don't have to do anything to make this happen. It's why `jsPsych.data.get()` can retrieve all trial records at the end: everything was collected there all along.
+
+This store isn't just a passive list. `jsPsych.data.addProperties()` lets you add extra fields to every record it contains, both records already there *and* every record that gets added in the future. Think of it as stamping a piece of information onto every row of a spreadsheet at once, including rows that haven't been written yet.
+
+#### Using `addProperties()` in `on_finish`
+
 We want every row of data (not just this one trial) to include the participant's ID. `jsPsych.data.addProperties()` does exactly this: it tags every trial already collected, and every trial still to come, with whatever you give it.
 
 ```js
+// At the very top of your script, before initJsPsych():
+let participant_id_value = "unknown";
+
 const participant_info_trial = {
   type: jsPsychSurveyText,
   questions: [
@@ -369,11 +396,14 @@ const participant_info_trial = {
   ],
   on_finish: function (data) {
     jsPsych.data.addProperties({ participant_id: data.response.participant_id });
+    participant_id_value = data.response.participant_id;
   }
 };
 ```
 
-`on_finish` here is the same pattern from Session 2.  It is a function that runs right after this trial ends. It reads `data.response.participant_id` (what the participant just typed) and passes it to `addProperties()`.
+`on_finish` here is the same pattern from Session 2.  It is a function that runs right after this trial ends. It reads `data.response.participant_id` (what the participant just typed) and passes it to `addProperties()`. From that moment on, every trial record, including all the ones that come after, will have a `participant_id` column. That's how a single trial answered once manages to stamp its value onto every row: not by modifying the other trials themselves, but by telling jsPsych's central store to attach this property to everything.
+
+The second line in `on_finish` copies the ID into an ordinary variable, `participant_id_value`, which we need in the next section to name the saved file. The variable is created at the very top of the script, *outside* any trial, on purpose: a variable created inside a function can only be seen inside that function, whereas one created at the top can be changed here, and read again much later, when the experiment ends.
 
 ### 3.3 Saving data with a whole-experiment `on_finish`
 
@@ -385,14 +415,16 @@ const participant_info_trial = {
 Every `on_finish` you've used so far was attached to a single trial. `initJsPsych()` itself also accepts an `on_finish`, a function that runs once, after the *entire* experiment ends:
 
 ```js
+let participant_id_value = "unknown";   // the same line as in 3.2: declare it only once
+
 const jsPsych = initJsPsych({
   on_finish: function () {
-    jsPsych.data.get().localSave("csv", "shape_categorization_data.csv");
+    jsPsych.data.get().localSave("csv", "shape_categorization_data_" + participant_id_value + ".csv");
   }
 });
 ```
 
-`jsPsych.data.get()` is the same tool from Session 2's Challenge/ It returns everything collected during the experiment. `.localSave("csv", filename)` downloads it as a CSV file to your own computer.
+`jsPsych.data.get()` is the same tool from Session 2's Challenge. It returns everything collected during the experiment. `.localSave("csv", filename)` downloads it as a CSV file to your own computer. The `+` signs join pieces of text together (as with the reaction time in Session 2), so for participant `P07` the file is called `shape_categorization_data_P07.csv`. Because the participant ID is part of the filename, each participant's file gets its own name.
 
 ### 3.3.1 A second, cleaner file with just the responses
 
@@ -404,19 +436,39 @@ You already know how to select trials by a property with `.filter({phase: "main"
 const jsPsych = initJsPsych({
   on_finish: function () {
     // The full record, which is everything, including fixation crosses and feedback text
-    jsPsych.data.get().localSave("csv", "shape_categorization_data.csv");
+    jsPsych.data.get().localSave("csv", "shape_categorization_data_" + participant_id_value + ".csv");
 
     // A second, clean file with only the real stimulus-response trials.
     // [{phase: "practice"}, {phase: "main"}] means "keep a trial if it
     // matches EITHER of these".  This is the same idea as .filter({phase: "main"}),
     // just for two possible values instead of one.
     let responses_only = jsPsych.data.get().filter([{ phase: "practice" }, { phase: "main" }]);
-    responses_only.localSave("csv", "shape_categorization_responses_only.csv");
+    responses_only.localSave("csv", "shape_categorization_responses_only_" + participant_id_value + ".csv");
   }
 });
 ```
 
-Running the experiment now downloads **two files**: the full record, and a second `..._responses_only.csv` with nothing but the categorization trials, i.e., no consent, no instructions, no fixation crosses, no feedback text. That second file is the one to actually open in Excel or SPSS.
+Running the experiment now downloads **two files**: the full record (`shape_categorization_data_P07.csv`), and a second `shape_categorization_responses_only_P07.csv` with nothing but the categorization trials, i.e., no consent, no instructions, no fixation crosses, no feedback text. That second file is the one to actually open in Excel or SPSS.
+
+::: {.callout-tip}
+## Also saving as JSON
+
+If you want to save a JSON copy alongside your CSV — for example, to keep a machine-readable backup of the full nested data before it gets flattened — you can call `localSave` twice with different format arguments:
+
+```js
+const jsPsych = initJsPsych({
+  on_finish: function () {
+    jsPsych.data.get().localSave("csv",  "shape_categorization_data_" + participant_id_value + ".csv");
+    jsPsych.data.get().localSave("json", "shape_categorization_data_" + participant_id_value + ".json");
+
+    let responses_only = jsPsych.data.get().filter([{ phase: "practice" }, { phase: "main" }]);
+    responses_only.localSave("csv", "shape_categorization_responses_only_" + participant_id_value + ".csv");
+  }
+});
+```
+
+The JSON file preserves every nested field exactly as jsPsych stored it internally, which can be useful if you later need to re-parse a field that the CSV flattened into a string (such as the `response` object from a `survey-text` trial). For normal analysis in Excel or SPSS, the CSV is what you want.
+:::
 
 ::: {.callout-tip}
 ## Only want the main block, not practice?
@@ -425,12 +477,60 @@ Use `.filter({phase: "main"})` on its own, exactly as in Session 2's Challenge, 
 
 ::: {.callout-note}
 ## Does it matter where this code goes in the file?
-This code is the very first line of your file. You're not moving it to the end. That might seem strange, since it's *saving* data that doesn't exist yet. But writing a function here doesn't run it. The function only tells jsPsych "call this function later, once everything else is done." The function itself doesn't actually execute until `jsPsych.run(timeline)` has finished every trial, at the very end. This is the same idea as `stimulus: function() {...}` from Session 2, Part 3: code you write early can still run later, whenever jsPsych decides to call it.
+This code sits at the top of your file (right after the `let participant_id_value = ...` line). You're not moving it to the end. That might seem strange, since it's *saving* data that doesn't exist yet. But writing a function here doesn't run it. The function only tells jsPsych "call this function later, once everything else is done." The function itself doesn't actually execute until `jsPsych.run(timeline)` has finished every trial, at the very end. This is the same idea as `stimulus: function() {...}` from Session 2, Part 3: code you write early can still run later, whenever jsPsych decides to call it.
 :::
 
 ::: {.callout-note}
 ## Debugging corner
-`localSave()` is for local testing only. It downloads a file to *your* computer, which only makes sense while you're developing and testing. Once the experiment is actually running online with real participants, you'll need a different method (Session 4 covers this). If your browser blocks the download, check its download/pop-up settings.
+`localSave()` downloads a file to the computer where the browser is running. If no file appears, check your browser's download and pop-up settings. Which computer that is, and who has access to it, matters for participants' privacy (see the next box).
+:::
+
+::: {.callout-important}
+## Where does the data end up in a real study?
+- **A lab study on a university computer.** The experiment runs on a university computer, so `localSave()` puts the file on that computer. Move it to secure, access-controlled university storage as soon as possible, and not onto a personal laptop or USB stick. This protects your participants' privacy.
+- **An online study with automatic saving.** The best option is for the data to be sent automatically to a university server, or to a service such as JATOS (which hosts jsPsych studies and stores the results). Participants then never handle a data file at all. This needs some setup and approval, so it isn't always possible.
+- **An online study using `localSave()`.** If the options above are not available, `localSave()` can still work. The participant runs the experiment, the file downloads to *their* computer, and they send it to you by email at your university email address. This is the method we will use in Session 4: participants run the experiment on GitHub and email you the file, so you can check the data and give them their ERAS credits. Use anonymous participant IDs, with no names inside the file or its filename, and move the files from your inbox to secure university storage. 
+:::
+
+### 3.3.2 Optional: adding a timestamp to the filename
+
+At the moment the filename ends with the participant ID, e.g. `shape_categorization_data_P07.csv`. If the same participant runs the experiment twice (or you test several times with the same ID), the second file gets exactly the same name as the first, and your browser will either replace it or add a `(1)`. Adding the date and time makes every filename unique, e.g. `shape_categorization_data_P07_2026-07-17T12-32-00.csv`.
+
+jsPsych has no tool for this, but plain JavaScript does. Here is a small helper function:
+
+```js
+function build_timestamp() {
+  let now = new Date();                                // 1. the current date and time
+  let iso_text = now.toISOString();                    // 2. as text: "2026-07-17T12:32:00.123Z"
+  let without_colons = iso_text.replace(/:/g, "-");    // 3. colons become dashes: "2026-07-17T12-32-00.123Z"
+  let timestamp = without_colons.replace(/\..+/, "");  // 4. cut off the end: "2026-07-17T12-32-00"
+  return timestamp;
+}
+```
+
+Going through it step by step, for the moment 17 July 2026, 14:32:00 in Rotterdam:
+
+1. **`new Date()`** creates an object holding the current date and time. This is built into JavaScript, not part of jsPsych.
+2. **`.toISOString()`** writes that moment as text in a fixed format: year-month-day, a `T`, then hours:minutes:seconds.milliseconds, then a `Z`. It always uses UTC, not the clock time on your computer (1 hour behind Dutch winter time, 2 hours behind summer time, which is why 14:32 became 12:32). That doesn't matter here, because we only need a name that is different every time.
+3. **`.replace(/:/g, "-")`** swaps every colon for a dash, because colons are not allowed in filenames on Windows. `/:/g` means "every colon" (the `g` stands for "global": all of them, not just the first).
+4. **`.replace(/\..+/, "")`** removes a dot and everything after it, which is the milliseconds and the `Z`. (The dot is written `\.` because a plain `.` in this notation means "any character".) You don't need to memorize this notation. It is a standard way of saying "find this pattern in the text and replace it".
+
+Then use the function when you build the filename, in the whole-experiment `on_finish`:
+
+```js
+const jsPsych = initJsPsych({
+  on_finish: function () {
+    let filename = "shape_categorization_data_" + participant_id_value + "_" + build_timestamp() + ".csv";
+    jsPsych.data.get().localSave("csv", filename);
+  }
+});
+```
+
+Place `build_timestamp()` near the top of your script, before `initJsPsych()`.
+
+::: {.callout-tip}
+## Try it yourself
+Open `timestamp_filename_demo.html` with Live Server, with the browser console open (**F12 → Console**). The function prints each of the four steps to the console, so you can see exactly what each one does. Enter an ID, finish the demo, and look at the filename that was saved. Then reload the page and run it again: the second file gets a different name.
 :::
 
 ### 3.4 Opening your saved file in Excel or SPSS
@@ -446,7 +546,7 @@ This code is the very first line of your file. You're not moving it to the end. 
 
 ::: {.callout-tip}
 ## Opening the CSV in Excel
-Don't just double-click the file. for a clean import (correct comma handling and character encoding), use:
+Don't just double-click the file. For a clean import (correct comma handling and character encoding), use:
 
 1. Open Excel, then **Data → Get Data → From File → From Text/CSV** (or **Data → From Text/CSV** in older versions).
 2. Select your downloaded file.
@@ -454,13 +554,7 @@ Don't just double-click the file. for a clean import (correct comma handling and
 4. Click **Load**.
 :::
 
-::: {.callout-tip}
-## Opening the CSV in SPSS
-1. **File → Import Data → CSV Data...**
-2. Select your file.
-3. In the import dialog, confirm the **delimiter is comma**, and that **"the first line contains variable names"** is checked.
-4. Review the variable type guesses SPSS makes (it sometimes reads a numeric-looking column, like `participant_id`, as text if any participant used a non-numeric code — that's expected and fine).
-:::
+You can also open the CSV in SPSS, through **File → Import Data → CSV Data...**.
 
 ::: {.callout-important}
 ## If you ever end up with a `.json` file instead
@@ -482,10 +576,11 @@ Extend your Exercise 2 experiment:
 
 1. Add `consent_trial` as the very first item in your timeline.
 2. Add `participant_info_trial` (with the `on_finish` shown above) right after it.
-3. Change `initJsPsych()` to `initJsPsych({ on_finish: ... })`, saving **both** the full CSV and the filtered `responses_only` CSV, as shown in 3.3.1.
-4. Run the experiment: try pressing **N** at the consent screen first, and confirm the experiment stops with your message. Then run it again, press **Y**, enter a test ID, and confirm **two** CSV files download at the end. Open the `..._responses_only.csv` one and check that it contains only stimulus trials (no consent, instructions, fixation, or feedback rows) with `participant_id` as a column on every row.
+3. Declare `let participant_id_value = "unknown";` at the top of your script, and set it inside `participant_info_trial`'s `on_finish`, as shown in 3.2.
+4. Change `initJsPsych()` to `initJsPsych({ on_finish: ... })`, saving **both** the full CSV and the filtered `responses_only` CSV, as shown in 3.3.1, with the participant ID at the end of each filename.
+5. Run the experiment: try pressing **N** at the consent screen first, and confirm the experiment stops with your message. Then run it again, press **Y**, enter a test ID, and confirm **two** CSV files download at the end, each with your test ID at the end of its name. Open the `..._responses_only_<ID>.csv` one and check that it contains only stimulus trials (no consent, instructions, fixation, or feedback rows) with `participant_id` as a column on every row.
 
-Compare your result to `checkpoint_3_participant_data.html` when you're done.
+When you're done, compare your result to `solution_part3_participant_data.html` in the solutions posted the day after the practical.
 :::
 
 ---
@@ -552,29 +647,19 @@ If `accuracy` or `mean_rt` shows up as `NaN` ("not a number"), the most common c
 ## Exercise 4
 Add `debrief_trial` to your Exercise 3 experiment, placed between `main_procedure` and `end_trial`. Run the full experiment end to end and confirm the debrief screen reports a sensible accuracy percentage and reaction time.
 
-Compare your result to `checkpoint_4_debrief.html` when you're done — this is the full Session 3 experiment.
+When you're done, compare your result to `solution_part4_debrief.html` in the solutions posted the day after the practical. This is the full Session 3 experiment.
 :::
 
-### Challenge 
+### Optional challenge
 
 ::: {.callout-important}
-## Challenge A — per-category accuracy
+## Challenge — per-category accuracy
 Extend the debrief message to also report accuracy **separately for circles and squares** (hint: filter by `category` as well as `phase` and `correct`, the same way you already filter by more than one property).
 
 This is a preview of Session 4, where you'll be assembling entire experiments (including debrief screens like this) largely on your own.
 :::
 
-::: {.callout-important}
-## Challenge B — tagging the saved file with participant ID and timestamp
-Right now, every participant's data overwrites the same filename (`shape_categorization_data.csv`). Modify `localSave()` so the filename includes both the participant's ID and a timestamp, e.g. `P07_2026-07-17T14-32-00.csv`.
-
-You'll need:
-
-- A variable declared *outside* any trial, before `participant_info_trial`, so it can be read again later inside the whole-experiment `on_finish` (which runs after `participant_info_trial` has already set it).
-- `new Date()` to get the current date and time.  This is a JavaScript built-in, not part of jsPsych. Look up how to turn a `Date` into a filename-safe string (hint: `.toISOString()` is a good starting point, but check what characters it produces and whether they're safe in a filename).
-
-A worked solution for both challenges will be posted on the [Templates & Materials](../materials.qmd) page the day after the session.
-:::
+The worked solution will be posted on the [Templates & Materials](../materials.qmd) page the day after the session.
 
 ---
 
@@ -600,7 +685,7 @@ const jsPsych = initJsPsych({
     let total_duration_ms = all_data.values()[all_data.count() - 1].time_elapsed;
     jsPsych.data.addProperties({ total_duration_ms: total_duration_ms });
 
-    let filename = participant_id_value + "_" + build_timestamp() + ".csv";
+    let filename = "shape_categorization_data_" + participant_id_value + ".csv";
     all_data.localSave("csv", filename);
   }
 });
@@ -625,21 +710,24 @@ const browser_check_trial = {
     return data.mobile === false;
   },
   exclusion_message: (data) => {
-    return "<p>Sorry, this experiment can only be completed on a desktop or laptop computer, not a phone or tablet.</p>";
+    if (data.mobile) {
+      return "<p>Sorry, this experiment can only be completed on a desktop or laptop computer, not a phone or tablet.</p>";
+    }
+    return "<p>Sorry, your browser window is too small for this experiment. It needs to be at least 800 x 600 pixels.</p>";
   }
 };
 ```
 
-By default, this plugin measures: `width`, `height`, `webaudio`, `browser`, `browser_version`, `mobile`, `os`, `fullscreen`, `vsync_rate`, `webcam`, and `microphone`. All of it saved to the data automatically, no extra code needed. `inclusion_function` receives all of these measurements and returns `true` or `false`; if `false`, the experiment ends immediately (similar to `jsPsych.abortExperiment()` from Part 3.0) and `exclusion_message` is shown instead.
+By default, this plugin measures: `width`, `height`, `webaudio`, `browser`, `browser_version`, `mobile`, `os`, `fullscreen`, `vsync_rate`, `webcam`, and `microphone`. All of it is saved to the data automatically, no extra code needed. On top of that, two separate checks decide whether the participant may continue:
+
+1. **The window size: `minimum_width` and `minimum_height`.** These are in pixels, and they refer to the size of the participant's **browser window**, not the resolution of their screen. The plugin checks this by itself, so you don't write any code for it. If the window is too small, the participant sees a message asking them to make the window larger, and the check repeats automatically while they resize it. If they click *"I cannot make the window any larger"*, the experiment ends. (If you leave these two out, no size check is done.) We chose 800 x 600 so that the stimuli and instructions fit on the screen.
+2. **Your own rule: `inclusion_function`.** It receives all of the measurements and returns `true` (continue) or `false` (end the experiment). In this example it only checks that the device is not a phone or tablet. It has nothing to do with the window size.
+
+When the experiment ends, for either reason, it ends like `jsPsych.abortExperiment()` from Part 3.0, and `exclusion_message` is shown. Because there are now two possible reasons, the example message first checks `data.mobile` to say which one applies. (If your message only mentioned phones, a participant on a laptop with a small window would be told they're on a phone.)
 
 Add `browser_check_trial` as the very first item in your timeline, before even the consent screen, since there's no point asking for consent from a device that can't run the experiment anyway.
 
 A working demo is provided in `browser_check_demo.html`.
-
-::: {.callout-note}
-## Debugging corner
-`data.mobile`, `data.browser`, and `data.os` are detected by parsing the browser's user-agent string which is accurate most of the time, but not guaranteed for every device. Don't rely on this for anything safety-critical; for excluding participants from a behavioral study, it's more than good enough.
-:::
 
 ---
 
@@ -672,20 +760,58 @@ This reuses `.filter()` and `.count()` exactly as in Part 4 — the only new ide
 
 ### `conditional_function`: skip a block entirely
 
+`conditional_function` is a function you attach to a timeline node. jsPsych calls it **right before the node would start**, and it must return `true` or `false`:
+
+- **`true`**: the node runs as normal.
+- **`false`**: the node is **skipped**, and jsPsych moves on to the next item in the timeline.
+
+So returning `true` doesn't "switch the node on" from nowhere. The node has a fixed place in the timeline, and `conditional_function` only decides whether that place is used or skipped. Here is a complete example, in which an extra-help screen only appears if the practice block had to be repeated:
+
 ```js
+// 1. A plain variable that we set ourselves. It starts as false:
+//    "practice has not needed repeating (yet)".
+let practice_repeated = false;
+
+const practice_procedure = {
+  timeline: [fixation_trial, practice_stimulus_trial, feedback_trial],
+  timeline_variables: stimulus_list,
+  randomize_order: true,
+  loop_function: function (data) {
+    let stimulus_trials = data.filter({ phase: "practice" });
+    let correct_trials = stimulus_trials.filter({ correct: true });
+    let accuracy = correct_trials.count() / stimulus_trials.count();
+
+    if (accuracy < 0.8) {
+      practice_repeated = true;   // 2. remember that practice had to repeat
+      return true;                //    and repeat the block
+    }
+    return false;                 //    otherwise move on
+  }
+};
+
+// 3. The extra help node. It always sits in the timeline, right after practice.
 const extra_help_node = {
   timeline: [extra_help_trial],
   conditional_function: function () {
-    return practice_repeated; // a plain variable you set yourself, e.g. inside loop_function
+    return practice_repeated;     // true -> run this node, false -> skip it
   }
 };
+
+const timeline = [instructions_trial, practice_procedure, extra_help_node, debrief_trial];
 ```
 
-If `conditional_function` returns `false`, the whole node is skipped — useful for something like extra instructions that should only appear if practice needed repeating.
+Here is what happens in the two possible situations:
+
+| What happened in practice | `practice_repeated` | `conditional_function` returns | `extra_help_node` |
+|---|---|---|---|
+| Accuracy was 80% or higher on the first pass | still `false` | `false` | **skipped**: jsPsych goes straight to `debrief_trial` |
+| Accuracy was below 80%, so the block repeated | set to `true` in `loop_function` | `true` | **runs**: the participant sees the extra help screen |
+
+The order of events matters: `loop_function` runs during practice and may set `practice_repeated` to `true`. Only when practice is completely finished does jsPsych reach `extra_help_node` and call its `conditional_function`, which reads the final value of the variable. Once `practice_repeated` has become `true` it stays `true`, even if the participant passes on the second attempt.
 
 ::: {.callout-note}
 ## Debugging corner
-`loop_function` and `conditional_function` are easy to swap in your head: `loop_function` decides whether to **run the same block again**; `conditional_function` decides whether to **run this block at all**. If a block that should only repeat once in a while seems to run forever, check that your accuracy calculation can actually reach the passing threshold — an impossible threshold (e.g. requiring 100% on a 4-trial block) will loop indefinitely.
+`loop_function` and `conditional_function` are easy to swap in your head: `loop_function` decides whether to **run the same block again**; `conditional_function` decides whether to **run this block at all**. If a block that should only repeat once in a while seems to run forever, check that your accuracy calculation can actually reach the passing threshold as an impossible threshold will loop indefinitely. If the extra help screen *never* appears, check that you set `practice_repeated = true` (one `=`, not `===`) inside `loop_function`, and that `let practice_repeated = false;` is written once at the top, outside any function.
 :::
 
 A working demo is provided in `adaptive_practice_demo.html`.
@@ -696,7 +822,12 @@ A working demo is provided in `adaptive_practice_demo.html`.
 
 Randomization (Session 2) mixes up trial order **within** one participant's run. **Counterbalancing** is different: making sure that **across** participants, different people see conditions in different orders, so the order itself doesn't become a hidden confound.
 
-A simple approach uses the participant ID itself, and one new operator:
+In this example there are two groups, and **the stimuli don't change**: circles stay circles (F) and squares stay squares (J). Only the **order of the two blocks** differs:
+
+- **Group A** sees all the circles first, then all the squares.
+- **Group B** sees all the squares first, then all the circles.
+
+The group is decided by the participant number. The participant number needs to be a number here (1, 2, 3, ...), and it uses one new operator:
 
 ```js
 // % is the "modulo" (remainder) operator: x % 2 is 0 for even numbers, 1 for odd
@@ -704,21 +835,50 @@ let counterbalance_group = (parseInt(participant_id_value) % 2 === 0) ? "A" : "B
 jsPsych.data.addProperties({ counterbalance_group: counterbalance_group });
 ```
 
-Then use `counterbalance_group` to decide the order, instead of shuffling:
+Read the second part as a compact if/else: `(condition) ? "A" : "B"` gives `"A"` if the condition is true, and `"B"` otherwise. `parseInt(...)` turns the typed text into a number, and `% 2` is the remainder after dividing by 2. So:
+
+| Participant number | `number % 2` | Even? | Group | Order |
+|---|---|---|---|---|
+| 1 | 1 | no | **B** | squares, then circles |
+| 2 | 0 | yes | **A** | circles, then squares |
+| 3 | 1 | no | **B** | squares, then circles |
+| 4 | 0 | yes | **A** | circles, then squares |
+
+::: {.callout-warning}
+## The ID must be a number
+`parseInt("P07")` is `NaN` ("not a number"), and `NaN % 2 === 0` is `false`, so every participant with an ID such as `P07` would end up in group B. For this method, ask for a participant *number*.
+:::
+
+The two orders are built from the same two blocks of stimuli, using `.concat()`, which joins two arrays end to end (new syntax, but the same mental model as `.push()` from Session 2: building one array out of pieces you already have):
 
 ```js
-let ordered_stimuli = (counterbalance_group === "A")
-  ? circle_block.concat(square_block)
-  : square_block.concat(circle_block);
+let circle_block = [ /* the circle stimulus objects */ ];
+let square_block = [ /* the square stimulus objects */ ];
 
-const main_procedure = {
-  timeline: [stimulus_trial],
-  timeline_variables: ordered_stimuli
-  // no randomize_order here - the point is to KEEP this specific order
-};
+let circles_then_squares = circle_block.concat(square_block);   // order for group A
+let squares_then_circles = square_block.concat(circle_block);   // order for group B
 ```
 
-`.concat()` joins two arrays end to end — new syntax, but the same mental model as `.push()` from Session 2: building one array out of pieces you already have.
+Both versions contain exactly the same stimuli, in a different order. Finally, we need to make sure each group sees *its* order. We can't simply write `timeline_variables: (group === "A") ? ... : ...` for this, because that line would run when the page loads, *before* the participant has typed their number, so everybody would get the same order. Instead we create one node per group and use `conditional_function` (from the Adaptive Logic section above), which is only checked at the moment jsPsych reaches the node:
+
+```js
+const group_A_procedure = {
+  timeline: [stimulus_trial],
+  timeline_variables: circles_then_squares,
+  conditional_function: function () { return counterbalance_group === "A"; }
+  // no randomize_order here - the point is to KEEP this specific order
+};
+
+const group_B_procedure = {
+  timeline: [stimulus_trial],
+  timeline_variables: squares_then_circles,
+  conditional_function: function () { return counterbalance_group === "B"; }
+};
+
+const timeline = [participant_info_trial, instructions_trial, group_A_procedure, group_B_procedure, debrief_trial];
+```
+
+Both nodes are in the timeline, but for any one participant exactly one of them runs and the other is skipped. A participant in group A runs `group_A_procedure` and skips `group_B_procedure`, and the reverse for group B.
 
 ::: {.callout-important}
 ## Counterbalancing vs. randomization — not a replacement
@@ -737,34 +897,37 @@ Today your Session 2 experiment became something closer to a real, runnable pilo
 - **Preloading** ensures images display without delay, important once real participants (on real connections) are running the study.
 - **A consent screen** and **`jsPsych.abortExperiment()`** give participants a real choice about whether to continue.
 - **`survey-text`** and **`jsPsych.data.addProperties()`** collect a participant ID and tag it onto every row of data.
-- **A whole-experiment `on_finish`** and **`.localSave()`** save the collected data to a genuine CSV file, ready to open directly in Excel or SPSS.
+- **A whole-experiment `on_finish`** and **`.localSave()`** save the collected data to a genuine CSV file, named with the participant ID, ready to open directly in Excel or SPSS.
 - **Chained `.filter()`, `.count()`, and `.select().mean()`** compute accuracy and reaction time, letting you build a debrief screen from real results.
 - **`time_elapsed`** gives you total experiment duration for free, and **browser-check** records device info and can screen out unwanted devices.
 
-In Session 4, you'll build a complete experiment from a specification, largely on your own, choosing from a small menu of classic cognitive psychology tasks — and then put it online for real participants to complete.
+In Session 4, you'll build a complete experiment from a specification, largely on your own, choosing from a small menu of classic cognitive psychology tasks — and then deploy it to GitHub Pages for real participants to complete.
 
 ::: {.callout-important}
-## Homework before Session 4: create your accounts now
+## Homework before Session 4: create your GitHub account now
 
-Session 4 involves putting your experiment online using GitHub Pages and DataPipe (which sends data to the Open Science Framework). Creating these accounts takes 15–20 minutes and involves waiting on a couple of confirmation emails — none of which is a good use of shared class time. **Please do the following before Session 4:**
+Session 4 involves putting your experiment online using **GitHub Pages**, so participants can open it in a browser from anywhere. Creating an account and setting up a repository takes 15–20 minutes and involves a confirmation email — none of which is a good use of shared class time. **Please do the following before Session 4:**
 
-1. **A GitHub account**
+1. **Create a GitHub account**
    - Go to <https://github.com/signup> and create a free account, if you don't already have one.
-   - No repository needs to be created yet — just the account itself.
+   - Use any email address you have regular access to — you'll need to confirm it.
 
-2. **An OSF (Open Science Framework) account**
-   - Go to <https://osf.io> and click "Sign Up." You can sign up directly, or via your institution if your university is listed (look for "Sign in through institution").
-   - Once logged in, click **"Create new project"**, give it any name (e.g. "Session 4 Experiment"), and leave the rest of the settings as default. Note the project's ID from its URL — e.g. if the URL is `https://osf.io/pvd4f/`, the project ID is `pvd4f`. You'll need this in Session 4.
-   - Under **Settings → Personal Access Tokens** (`https://osf.io/settings/tokens`), click **"Create Token"**, give it a name, and make sure it has read/write access to your project. Copy the resulting token somewhere safe — you'll need it in the next step, and you won't be able to see it again later.
+2. **Create a repository for your experiment**
+   - Once logged in, click the **+** icon (top right) → **"New repository"**.
+   - Give it a name like `shape-categorization` (no spaces — use hyphens).
+   - Set it to **Public** (required for GitHub Pages to work on a free account).
+   - Check **"Add a README file"**, then click **"Create repository"**.
 
-3. **A DataPipe account**
-   - Go to <https://pipe.jspsych.org> and create a free account.
-   - Under **Account → Settings**, click **"Set OSF Token"** and paste in the token you generated in the previous step, to link your DataPipe account to your OSF account.
-   - Click **"Create New Experiment"**, and link it to the OSF project you created above (using its project ID). Once created, enable both **data collection** and **base64 data collection**, and disable **data validation**. Note the **DataPipe experiment ID** shown on this page — you'll need it in Session 4.
+3. **Enable GitHub Pages**
+   - Inside your new repository, go to **Settings → Pages**.
+   - Under **"Source"**, select **"Deploy from a branch"**, choose the `main` branch and `/ (root)` folder, then click **Save**.
+   - GitHub will give you a URL like `https://your-username.github.io/shape-categorization/` — note it down. It may take a minute or two to go live.
+
+In Session 4, you'll upload your experiment files to this repository and they'll be instantly accessible at that URL. No server setup, no cost, and no waiting.
 
 ::: {.callout-tip}
 ## If anything goes wrong
-These are all free, standard account-creation flows, but institutional email verification or single sign-on can occasionally be slow. If you hit a wall with any step, don't spend more than 10–15 minutes on it — flag it to the instructor before Session 4 rather than during it, so it doesn't eat into build time.
+GitHub account creation is straightforward, but institutional email addresses occasionally delay confirmation. If you hit a wall, don't spend more than 10–15 minutes on it — flag it to the instructor before Session 4 rather than during it.
 :::
 :::
 
