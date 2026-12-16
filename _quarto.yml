@@ -11,7 +11,7 @@ project:
 session1: true
 session2: true
 session3: true
-session4: false
+session4: true
 solutions1: true
 solutions2: false
 solutions3: false

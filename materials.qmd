@@ -76,7 +76,7 @@ Worked solutions are posted the day after each session, so you have a genuine ch
 :::
 
 ::: {.content-visible when-meta="solutions4"}
-- [Session 4 solutions](downloads/jspsych-course-session4-solutions.zip) — Stroop, Flanker, lexical decision, visual search, N-back
+- [Session 4 solutions](downloads/jspsych-course-session4-solutions.zip) — Stroop, Flanker, lexical decision, IAT (each saves two data files)
 :::
 ::: {.content-hidden when-meta="solutions4"}
 - Session 4 solutions — *posted the day after Session 4*
