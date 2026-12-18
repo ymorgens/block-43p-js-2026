@@ -71,6 +71,8 @@ session3-template/
 │   ├── informed_consent_en.html  <- full consent page (Part 3.0.1)
 │   └── erasmus_logo_placeholder.png
 ├── consent_external_demo.html    <- demo for Part 3.0.1
+├── demographics_demo.html        <- demo for Part 3.2.1
+├── url_id_demo.html              <- demo for Part 3.2.2
 ├── timestamp_filename_demo.html  <- demo for Part 3.3.2
 ├── browser_check_demo.html       <- demo for the browser-check bonus
 ├── adaptive_practice_demo.html   <- demo for the adaptive logic bonus
@@ -87,6 +89,7 @@ Just like Part 4 of Session 1, every jsPsych plugin needs its own `<script>` tag
 |---|---|---|
 | `preload` | Part 2 | `<script src="jspsych/plugin-preload.js"></script>` |
 | `survey-text` | Part 3 | `<script src="jspsych/plugin-survey-text.js"></script>` |
+| `survey-html-form` *(optional)* | Part 3.2.1 | `<script src="jspsych/plugin-survey-html-form.js"></script>` |
 | `external-html` *(optional)* | Part 3.0.1 | `<script src="jspsych/plugin-external-html.js"></script>` |
 | `browser-check` *(optional)* | Bonus | `<script src="jspsych/plugin-browser-check.js"></script>` |
 
@@ -404,6 +407,107 @@ const participant_info_trial = {
 `on_finish` here is the same pattern from Session 2.  It is a function that runs right after this trial ends. It reads `data.response.participant_id` (what the participant just typed) and passes it to `addProperties()`. From that moment on, every trial record, including all the ones that come after, will have a `participant_id` column. That's how a single trial answered once manages to stamp its value onto every row: not by modifying the other trials themselves, but by telling jsPsych's central store to attach this property to everything.
 
 The second line in `on_finish` copies the ID into an ordinary variable, `participant_id_value`, which we need in the next section to name the saved file. The variable is created at the very top of the script, *outside* any trial, on purpose: a variable created inside a function can only be seen inside that function, whereas one created at the top can be changed here, and read again much later, when the experiment ends.
+
+### 3.2.1 Optional: collecting age, gender and other descriptives
+
+Studies usually also collect a few descriptive details about the participant. `survey-text` is meant for typed text, so for a short form with a number field and a dropdown it is easier to use **`survey-html-form`**. You write an ordinary HTML form, and every input's `name` becomes a key in `data.response`. Add its script tag first:
+
+```html
+<script src="jspsych/plugin-survey-html-form.js"></script>
+```
+
+```js
+const demographics_trial = {
+  type: jsPsychSurveyHtmlForm,
+  preamble: "<p>A few quick questions about you.</p>",
+  html: `
+    <p>Age (in years):
+      <input name="age" type="number" min="16" max="99" required>
+    </p>
+    <p>Gender:
+      <select name="gender" required>
+        <option value="">-- choose --</option>
+        <option>Woman</option>
+        <option>Man</option>
+        <option>Non-binary</option>
+        <option>Prefer to self-describe</option>
+        <option>Prefer not to say</option>
+      </select>
+    </p>
+  `,
+  on_finish: function (data) {
+    jsPsych.data.addProperties({
+      age: Number(data.response.age),
+      gender: data.response.gender
+    });
+  }
+};
+```
+
+This is exactly the pattern from 3.2: `on_finish` reads what the participant answered and passes it to `jsPsych.data.addProperties()`, so `age` and `gender` become columns on **every** row of the data, including your `responses_only` file. Two details are new:
+
+- **`name="age"` and `name="gender"`** in the HTML are what you read back as `data.response.age` and `data.response.gender`.
+- **Everything typed into a form arrives as text**, so `"23"` is converted to the number 23 with `Number()`.
+
+Place `demographics_trial` in your timeline right after `participant_info_trial` (or at the very end, if you worry that the questions could influence responses).
+
+::: {.callout-important}
+## Collect only what you need
+Every extra question is extra personal data to protect. Ask for age in years (or an age band) rather than a date of birth, and offer "prefer not to say" for sensitive questions. Gender, age and programme of study can add up to something identifying in a small sample, so treat the data files with the same care as any other participant data. The exact questions and wording come from your study's ethics application, as with the consent text.
+:::
+
+A working demo is provided in `demographics_demo.html`.
+
+### 3.2.2 Optional: putting the participant ID in the link
+
+So far the participant types their own ID. That works, but participants make typos, forget which ID they were given, or type something that identifies them (like their name). A common alternative is to **put the ID in the link** you send them, so they never type it.
+
+Add `?id=` and the ID to the end of the experiment's address:
+
+```
+http://127.0.0.1:5500/experiment.html?id=P07
+https://your-username.github.io/your-study/?id=P07
+```
+
+The part after the `?` is called the **query string**. The page can read it with plain JavaScript. In your script, replace the `let participant_id_value = "unknown";` line at the top with:
+
+```js
+let participant_id_value =
+  new URLSearchParams(window.location.search).get("id") || "unknown";
+```
+
+`window.location.search` is the text after the `?`, `URLSearchParams(...)` splits it into pieces, and `.get("id")` returns the value of `id` (or `null` if the link has none). The `|| "unknown"` means "if there was nothing, use `"unknown"`". After `initJsPsych()`, tag the data straight away:
+
+```js
+if (participant_id_value !== "unknown") {
+  jsPsych.data.addProperties({ participant_id: participant_id_value });
+}
+```
+
+If you still want the question as a fallback (for example while testing, or for a link without an ID), wrap `participant_info_trial` in a node with a `conditional_function`, as in the Adaptive Logic bonus:
+
+```js
+const ask_for_id_node = {
+  timeline: [participant_info_trial],
+  conditional_function: function () {
+    return participant_id_value === "unknown";   // true: ask. false: the link already had an ID
+  }
+};
+```
+
+Then use `ask_for_id_node` in your timeline in place of `participant_info_trial`. Open `url_id_demo.html` once **with** `?id=P07` at the end of the address and once **without**, and compare.
+
+::: {.callout-note}
+## Is this safer? Partly
+**What it improves:** no typos or duplicate IDs, participants can't type their name or student number into the ID field, and you can match files to your recruitment list. You can also pass other values this way (e.g. `?id=P07&group=A`).
+
+**What it doesn't do:**
+
+- **It is not security.** Anyone can edit the ID in the address bar or forward the link.
+- **The data is pseudonymous, not anonymous.** Your list of which link went to which person is a key that identifies them, so keep it in secure storage, separate from the data.
+- **The ID is visible in the address bar and the browser history.** Use random codes, never names, emails or student numbers.
+- **It means one link per participant.** Some recruitment systems (such as SONA or Prolific) can fill in the ID automatically. Check whether yours does; otherwise you would need to prepare the links yourself.
+:::
 
 ### 3.3 Saving data with a whole-experiment `on_finish`
 
@@ -825,7 +929,7 @@ Today your Session 2 experiment became something closer to a real, runnable pilo
 - **`timeline_variables`** replaced hand-written loops for repeating and randomizing trials.
 - **Preloading** ensures images display without delay, important once real participants (on real connections) are running the study.
 - **A consent screen** and **`jsPsych.abortExperiment()`** give participants a real choice about whether to continue.
-- **`survey-text`** and **`jsPsych.data.addProperties()`** collect a participant ID and tag it onto every row of data.
+- **`survey-text`** and **`jsPsych.data.addProperties()`** collect a participant ID and tag it onto every row of data. The same pattern handles age and gender (`survey-html-form`), and the ID can instead come from the link (`?id=P07`).
 - **A whole-experiment `on_finish`** and **`.localSave()`** save the collected data to a genuine CSV file, named with the participant ID, ready to open directly in Excel or SPSS.
 - **Chained `.filter()`, `.count()`, and `.select().mean()`** compute accuracy and reaction time, letting you build a debrief screen from real results.
 - **`time_elapsed`** gives you total experiment duration for free, and **browser-check** records device info and can screen out unwanted devices.
@@ -835,7 +939,7 @@ In Session 4, you'll build a complete experiment from a specification, largely o
 ::: {.callout-important}
 ## Homework before Session 4: create your GitHub account now
 
-Session 4 involves putting your experiment online using **GitHub Pages**, so participants can open it in a browser from anywhere. Creating an account and setting up a repository takes 15–20 minutes and involves a confirmation email — none of which is a good use of shared class time. **Please do the following before Session 4:**
+Session 4 involves putting your experiment online using **GitHub Pages**, so participants can open it in a browser from anywhere. Creating an account and setting up a repository takes 15–20 minutes and involves a confirmation email. Please try to complete Session 4 beforehand, and **be sure to do the following before we meet for Session 4:**  
 
 1. **Create a GitHub account**
    - Go to <https://github.com/signup> and create a free account, if you don't already have one.
@@ -854,10 +958,7 @@ Session 4 involves putting your experiment online using **GitHub Pages**, so par
 
 In Session 4, you'll upload your experiment files to this repository and they'll be instantly accessible at that URL. No server setup, no cost, and no waiting.
 
-::: {.callout-tip}
-## If anything goes wrong
-GitHub account creation is straightforward, but institutional email addresses occasionally delay confirmation. If you hit a wall, don't spend more than 10–15 minutes on it — flag it to the instructor before Session 4 rather than during it.
-:::
+
 :::
 
 :::::::
