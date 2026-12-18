@@ -72,7 +72,6 @@ session3-template/
 │   └── erasmus_logo_placeholder.png
 ├── consent_external_demo.html    <- demo for Part 3.0.1
 ├── demographics_demo.html        <- demo for Part 3.2.1
-├── url_id_demo.html              <- demo for Part 3.2.2
 ├── timestamp_filename_demo.html  <- demo for Part 3.3.2
 ├── browser_check_demo.html       <- demo for the browser-check bonus
 ├── adaptive_practice_demo.html   <- demo for the adaptive logic bonus
@@ -879,7 +878,7 @@ Today your Session 2 experiment became something closer to a real, runnable pilo
 - **`timeline_variables`** replaced hand-written loops for repeating and randomizing trials.
 - **Preloading** ensures images display without delay, important once real participants (on real connections) are running the study.
 - **A consent screen** and **`jsPsych.abortExperiment()`** give participants a real choice about whether to continue.
-- **`survey-text`** and **`jsPsych.data.addProperties()`** collect a participant ID and tag it onto every row of data. The same pattern handles age and gender (`survey-html-form`), and the ID can instead come from the link (`?id=P07`).
+- **`survey-text`** and **`jsPsych.data.addProperties()`** collect a participant ID and tag it onto every row of data. The same pattern handles age and gender (`survey-html-form`).
 - **A whole-experiment `on_finish`** and **`.localSave()`** save the collected data to a genuine CSV file, named with the participant ID, ready to open directly in Excel or SPSS.
 - **Chained `.filter()`, `.count()`, and `.select().mean()`** compute accuracy and reaction time, letting you build a debrief screen from real results.
 - **`time_elapsed`** gives you total experiment duration for free, and **browser-check** records device info and can screen out unwanted devices.
