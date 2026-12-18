@@ -934,7 +934,7 @@ Today your Session 2 experiment became something closer to a real, runnable pilo
 - **Chained `.filter()`, `.count()`, and `.select().mean()`** compute accuracy and reaction time, letting you build a debrief screen from real results.
 - **`time_elapsed`** gives you total experiment duration for free, and **browser-check** records device info and can screen out unwanted devices.
 
-In Session 4, you'll build a complete experiment from a specification, largely on your own, choosing from a small menu of classic cognitive psychology tasks — and then deploy it to GitHub Pages for real participants to complete.
+In Session 4, you'll build a complete experiment from a specification, largely on your own, choosing from a small menu of classic cognitive psychology tasks and then deploy it to GitHub Pages for real participants to complete.
 
 ::: {.callout-important}
 ## Homework before Session 4: create your GitHub account now
