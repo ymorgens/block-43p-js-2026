@@ -458,56 +458,6 @@ Every extra question is extra personal data to protect. Ask for age in years (or
 
 A working demo is provided in `demographics_demo.html`.
 
-### 3.2.2 Optional: putting the participant ID in the link
-
-So far the participant types their own ID. That works, but participants make typos, forget which ID they were given, or type something that identifies them (like their name). A common alternative is to **put the ID in the link** you send them, so they never type it.
-
-Add `?id=` and the ID to the end of the experiment's address:
-
-```
-http://127.0.0.1:5500/experiment.html?id=P07
-https://your-username.github.io/your-study/?id=P07
-```
-
-The part after the `?` is called the **query string**. The page can read it with plain JavaScript. In your script, replace the `let participant_id_value = "unknown";` line at the top with:
-
-```js
-let participant_id_value =
-  new URLSearchParams(window.location.search).get("id") || "unknown";
-```
-
-`window.location.search` is the text after the `?`, `URLSearchParams(...)` splits it into pieces, and `.get("id")` returns the value of `id` (or `null` if the link has none). The `|| "unknown"` means "if there was nothing, use `"unknown"`". After `initJsPsych()`, tag the data straight away:
-
-```js
-if (participant_id_value !== "unknown") {
-  jsPsych.data.addProperties({ participant_id: participant_id_value });
-}
-```
-
-If you still want the question as a fallback (for example while testing, or for a link without an ID), wrap `participant_info_trial` in a node with a `conditional_function`, as in the Adaptive Logic bonus:
-
-```js
-const ask_for_id_node = {
-  timeline: [participant_info_trial],
-  conditional_function: function () {
-    return participant_id_value === "unknown";   // true: ask. false: the link already had an ID
-  }
-};
-```
-
-Then use `ask_for_id_node` in your timeline in place of `participant_info_trial`. Open `url_id_demo.html` once **with** `?id=P07` at the end of the address and once **without**, and compare.
-
-::: {.callout-note}
-## Is this safer? Partly
-**What it improves:** no typos or duplicate IDs, participants can't type their name or student number into the ID field, and you can match files to your recruitment list. You can also pass other values this way (e.g. `?id=P07&group=A`).
-
-**What it doesn't do:**
-
-- **It is not security.** Anyone can edit the ID in the address bar or forward the link.
-- **The data is pseudonymous, not anonymous.** Your list of which link went to which person is a key that identifies them, so keep it in secure storage, separate from the data.
-- **The ID is visible in the address bar and the browser history.** Use random codes, never names, emails or student numbers.
-- **It means one link per participant.** Some recruitment systems (such as SONA or Prolific) can fill in the ID automatically. Check whether yours does; otherwise you would need to prepare the links yourself.
-:::
 
 ### 3.3 Saving data with a whole-experiment `on_finish`
 
@@ -754,7 +704,7 @@ Add `debrief_trial` to your Exercise 3 experiment, placed between `main_procedur
 When you're done, compare your result to `solution_part4_debrief.html` in the solutions posted the day after the practical. This is the full Session 3 experiment.
 :::
 
-### Optional challenge
+### Challenge
 
 ::: {.callout-important}
 ## Challenge — per-category accuracy
