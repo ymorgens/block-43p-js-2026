@@ -31,7 +31,7 @@ Each session has a self-contained starter template: jsPsych library files, image
 :::
 
 ::: {.content-visible when-meta="session4"}
-- [Session 4 template](downloads/jspsych-course-session4-template.zip) — minimal starter shell + syntax cheat sheet for the independent build
+- [Session 4 template](downloads/jspsych-course-session4-template.zip) — starter shell, mental rotation images and syntax cheat sheet for the three experiments
 :::
 ::: {.content-hidden when-meta="session4"}
 - Session 4 template — *coming soon*
@@ -76,7 +76,7 @@ Worked solutions are posted the day after each session, so you have a genuine ch
 :::
 
 ::: {.content-visible when-meta="solutions4"}
-- [Session 4 solutions](downloads/jspsych-course-session4-solutions.zip) — Stroop, Flanker, lexical decision, IAT (each saves two data files)
+- [Session 4 solutions](downloads/jspsych-course-session4-solutions.zip) — mental rotation, Flanker, lexical decision, Stroop, IAT (each saves two data files)
 :::
 ::: {.content-hidden when-meta="solutions4"}
 - Session 4 solutions — *posted the day after Session 4*

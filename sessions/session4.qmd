@@ -25,9 +25,14 @@ execute:
 
 ## Welcome back — the capstone session
 
-The last three sessions each introduced new techniques, one at a time, and asked you to apply them to the same running shape-categorization experiment. Today is different: **no new techniques**. Instead, you'll choose a classic cognitive psychology task, and build it yourself (from a specification, not step-by-step instructions) using only what you already know.
+The last three sessions each introduced new techniques, one at a time, and asked you to apply them to the same running shape-categorization experiment. This session is different: **no new techniques**. Instead, you'll build **three classic cognitive psychology experiments** yourself (from a specification, not step-by-step instructions) using only what you already know. The three get gradually less similar to what you did in Session 3.
 
 This mirrors real research practice: nobody hands you a tutorial for the specific experiment you want to run. You start from a task description and a blank file, and assemble it from techniques you already have.
+
+::: {.callout-note}
+## How this session works
+You'll do most of the building **on your own, at home**, at your own pace. The tutorial session is there for your questions. A good place to start is your own Session 3 experiment: the Session 3 solutions (`solution_part4_debrief.html` in particular) already contain most of what Experiment 1 needs.
+:::
 
 ::: {.callout-note}
 ## Learning objectives
@@ -35,15 +40,15 @@ This mirrors real research practice: nobody hands you a tutorial for the specifi
 By the end of this session you will be able to:
 
 - Independently assemble a complete jsPsych experiment from a specification, without step-by-step instructions.
-- Choose and implement a classic cognitive psychology task (Stroop, Flanker, lexical decision, or a simplified Implicit Association Test).
-- Host a finished experiment on GitHub Pages, so it could genuinely be run by remote participants.
+- Build experiments with image stimuli, with text stimuli, and with stimuli that combine two timeline variables (mental rotation, Flanker or lexical decision, and Stroop or a simplified Implicit Association Test).
+- Host finished experiments on GitHub Pages, so they could genuinely be run by remote participants.
 :::
 
 ---
 
 ## Recap: everything you already know
 
-Every technique below has been taught and practiced in a previous session. Today is about combining them, not learning new ones.
+Every technique below has been taught and practiced in a previous session. This session is about combining them, not learning new ones.
 
 | Technique | From | 
 |---|---|
@@ -68,17 +73,23 @@ Every technique below has been taught and practiced in a previous session. Today
 session4-template/
 ├── experiment.html    <- minimal starter shell: plugins linked, empty timeline
 ├── cheatsheet.md       <- quick syntax reference for everything above
+├── images/             <- the eight mental rotation images for Experiment 1
 ├── consent/            <- optional fuller consent form, from Session 3
-└── jspsych/            <- jsPsych core + every plugin you might need
+└── jspsych/            <- jsPsych core + all the official plugins
 ```
 
-`experiment.html` is deliberately close to empty — just the plugin `<script>` tags and `const timeline = [];`. No task-specific code is provided; that's the point of today. Keep `cheatsheet.md` open in a second window while you work.
+`experiment.html` is deliberately close to empty: just the plugin `<script>` tags and `const timeline = [];`. No task-specific code is provided; that's the point of this session. Make one copy of it for each of your three experiments (for example `mental_rotation.html`, `flanker.html` and `stroop.html`) and keep them all in this one folder, next to `jspsych/` and `images/`. Keep `cheatsheet.md` open in a second window while you work.
+
+::: {.callout-tip}
+## Take a peak at Session 3
+If you are having trouble or need a hint, please check your finished Session 3 experiment (or `solution_part4_debrief.html` from the Session 3 solutions).  One common programming approach is to start from code that does something similar, and work from there.  You can try this if you like, copy`solution_part4_debrief.html`  into this folder, rename it, and change what needs changing. Experiments 2 and 3 can then start from a copy of Experiment 1.
+:::
 
 ---
 
 ## The Specification
 
-Whichever task you choose, your finished experiment must include all of the following and this is what "done" means today, regardless of which task you picked:
+Each of your three experiments must include all of the following. This is what "done" means, regardless of which task it is:
 
 ::: {.callout-important}
 ## Required components
@@ -97,13 +108,83 @@ Whichever task you choose, your finished experiment must include all of the foll
    The timestamp is the optional `build_timestamp()` helper from Session 3, Part 3.3.2. Copy it from `timestamp_filename_demo.html` if you didn't use it then.
 :::
 
-Everything in this list has a corresponding entry in the recap table above — if you get stuck on *how*, that's where to look.
+Everything in this list has a corresponding entry in the recap table above. If you get stuck on *how*, that's where to look. (An experiment with **images**, like Experiment 1, also needs the **preload** trial from Session 3, Part 2.)
 
 ---
 
-## Choosing a Task
+## Your Three Experiments
 
-Pick one of these four. All are matched in overall structure (instructions, practice, main block, one randomized factor) so the specification above applies identically regardless of which you choose.
+You build **one experiment from each row** of this table, in this order. They get progressively less similar to Session 3, so each one adds a small step.
+
+| | Stimuli | What changes compared with Session 3 | The task |
+|---|---|---|---|
+| **1** | **Images** | Almost nothing: the same code, with different images | Mental rotation (the images are provided) |
+| **2** | **Text** | `text` instead of `image`, and no preloading | **Choose one:** Flanker or lexical decision |
+| **3** | **Text built from two timeline variables** | A function and `evaluateTimelineVariable()` | **Choose one:** Stroop or a simplified IAT |
+
+All of them have the same overall structure (instructions, practice, main block, one randomized factor), so the specification above applies identically to each.
+
+### Experiment 1: images (mental rotation)
+
+Participants see the letter **R** on the screen. It is turned by some angle (0, 60, 120 or 180 degrees), and it is either a normal R or a **mirror-image** R. They decide: normal or mirror? A classic finding is that the more the letter is rotated, the slower people respond, as if they were mentally turning it upright first.
+
+- **Stimuli**: eight image files are provided in `images/`, named like `R_normal_60.png` and `R_mirror_180.png` (two versions of the letter, at four angles).
+- **Randomized factor**: which image appears (normal/mirror and angle).
+- **Response**: **F** for a normal R, **J** for a mirror-image R.
+
+
+### Experiment 2: text (Flanker or lexical decision)
+
+Here the stimuli are **text** instead of images. The code is the same as Experiment 1, with `text` instead of `image` in your `stimulus_list`, and `html-keyboard-response` instead of `image-keyboard-response`. Each stimulus is still **one** timeline variable.
+
+::: {.callout-note}
+## Do I need a preload trial for text?
+No. Preloading is for files the browser has to *download* (images, sounds, videos). Text is already part of your page, so a text experiment has no `preload_trial`.
+:::
+
+::: {.callout-note}
+## Making the text bigger
+The default text is small. To show your stimulus in a larger size, add a class to `<head>`, and tell your stimulus trials to use it with `css_classes`:
+
+```html
+<style>
+  .big-text { font-size: 48px; }
+</style>
+```
+
+```js
+const main_stimulus_trial = {
+  type: jsPsychHtmlKeyboardResponse,
+  stimulus: jsPsych.timelineVariable("text"),
+  choices: ["f", "j"],
+  css_classes: ["big-text"],     // the class applies to this trial only
+  // ... data and on_finish as before
+};
+```
+:::
+
+**Choose one of these two:**
+
+#### Flanker task
+
+Participants see a row of five arrows, and respond to the direction of the **middle arrow only**.
+
+- **Randomized factor**: congruency (the other arrows point the same way as the middle one, or the opposite way).
+- **Stimulus**: plain text arrows, e.g. `"←←←←←"` (congruent, middle arrow points left) and `"→→←→→"` (incongruent, middle arrow points left). The whole row is one piece of text, so there is only one timeline variable.
+- **Response**: **F** for left, **J** for right.
+
+
+#### Lexical decision task
+
+Participants see a string of letters and decide whether it's a real word.
+
+- **Randomized factor**: lexicality (real word vs. made-up nonword).
+- **Stimulus**: plain text, e.g. `"TABLE"` vs. `"FLOOP"`. Write your own list of 8 real words and 8 nonwords, one object per line, with `category: "word"` or `category: "nonword"`.
+- **Response**: **F** for a real word, **J** for a made-up word.
+
+### Experiment 3: text built from two timeline variables (Stroop or IAT)
+
+In these tasks, one stimulus needs **two pieces of information** at once, so a single `jsPsych.timelineVariable()` is not enough.
 
 ::: {.callout-important}
 ## A new wrinkle: combining two timeline variables
@@ -120,93 +201,83 @@ This works because `jsPsych.timelineVariable("image")` doesn't actually hand you
 
 ```js
 // This does NOT work:
-stimulus: "<p style='color:" + jsPsych.timelineVariable("color") + "'>" + jsPsych.timelineVariable("word") + "</p>"
+stimulus: "<p style='color:" + jsPsych.timelineVariable("color") + "'>" + jsPsych.timelineVariable("text") + "</p>"
 ```
 
 ...the `+` runs immediately, the moment your script builds this trial object, which is long before jsPsych knows which stimulus is "current." All you have at that moment is two Post-it notes, and gluing text onto a Post-it note just gives you the note's generic label. That's why you'll see the literal text `[object Object]` show up on screen instead of your word.
 
-**The fix: write a function**, exactly like Session 2, Part 3's feedback trial (`stimulus: function() {...}`). jsPsych calls this function fresh, right before every single trial, at the exact moment it *does* know the current stimulus. But there's one more twist: **inside your own function, `jsPsych.timelineVariable("word")` still only gives you the inert Post-it note**, not the real word as jsPsych only swaps in real values for Post-it notes sitting directly in specific trial settings, not ones buried inside code you wrote yourself. Instead, use **`jsPsych.evaluateTimelineVariable("word")`** inside the function which is the "give me the real value, right now" version, built specifically for this situation:
+**The fix: write a function**, exactly like Session 2, Part 3's feedback trial (`stimulus: function() {...}`). jsPsych calls this function fresh, right before every single trial, at the exact moment it *does* know the current stimulus. But there's one more twist: **inside your own function, `jsPsych.timelineVariable("text")` still only gives you the inert Post-it note**, not the real word as jsPsych only swaps in real values for Post-it notes sitting directly in specific trial settings, not ones buried inside code you wrote yourself. Instead, use **`jsPsych.evaluateTimelineVariable("text")`** inside the function which is the "give me the real value, right now" version, built specifically for this situation:
 
 ```js
 stimulus: function () {
-  let word = jsPsych.evaluateTimelineVariable("word");
+  let text = jsPsych.evaluateTimelineVariable("text");
   let color = jsPsych.evaluateTimelineVariable("color");
-  return "<p style='color:" + color + ";'>" + word + "</p>";
+  return "<p style='color:" + color + ";'>" + text + "</p>";
 }
 ```
 
 **The rule of thumb:**
 
-- Plugging in exactly *one* value, directly as a trial parameter? Use `jsPsych.timelineVariable("name")` which is the same as Session 3, nothing new.
+- Plugging in exactly *one* value, directly as a trial parameter (or inside `data: {...}`)? Use `jsPsych.timelineVariable("name")`, which is the same as Session 3, nothing new.
 - Combining values, or building a piece of text yourself inside a function? Use `jsPsych.evaluateTimelineVariable("name")` inside that function instead.
-
-You'll hit this with Stroop (word + color), Flanker (two arrow directions), and the IAT (word + the category labels shown on screen), or anywhere a single stimulus needs to be built from more than one piece of information.
 :::
 
-### Stroop task
+::: {.callout-note}
+## Couldn't I just use images for this?
+Yes. You could make one picture for every combination (for example, one image of the word RED in blue ink) and then use `jsPsych.timelineVariable("image")` exactly like Experiment 1. That works, but you'd need to create a file for every combination, and add a new file every time you change a word or a color. Building the stimulus from text in a function needs no image files, is easy to change, and is a technique you'll use a lot, so that is the way we practice here.
+:::
+
+**Choose one of these two:**
+
+#### Stroop task
 
 Participants see a color word (e.g. "RED") printed in an ink color that may or may not match the word, and respond to the **ink color**, ignoring the word.
 
-- **Randomized factor**: congruency (word matches ink color, or doesn't) which is built from the full combination of words × colors.
-- **Stimulus**: plain HTML/CSS, e.g. `"<p style='color:blue;'>RED</p>"`.
+- **Randomized factor**: congruency (the word matches the ink color, or doesn't).
+- **Stimulus**: the word and the ink color, combined in a function (see above).
 - **Response**: one key per color (e.g. R / G / B / Y).
 
-### Flanker task
-
-Participants see a central arrow flanked by other arrows, and respond to the **direction of the central arrow only**.
-
-- **Randomized factor**: congruency (flankers point the same way as the center, or the opposite way).
-- **Stimulus**: plain text arrows, e.g. `"<p style='font-size:48px;'><<<<<</p>"` (congruent, pointing left) vs. `"<p style='font-size:48px;'><<><<</p>"` (incongruent — center points right).
-- **Response**: one key per direction (e.g. F for left, J for right).
-
-### Lexical decision task
-
-Participants see a string of letters and decide whether it's a real word or not.
-
-- **Randomized factor**: lexicality (real word vs. made-up nonword).
-- **Stimulus**: plain text, e.g. `"<p style='font-size:36px;'>TABLE</p>"` vs. `"<p style='font-size:36px;'>FLOOP</p>"`. You'll need to write your own small word list and nonword list (8–12 of each is plenty).
-- **Response**: one key for "real word," one for "not a real word."
-
-### Implicit Association Test (IAT), simplified
+#### Implicit Association Test (IAT), simplified
 
 Participants sort words into categories using just two keys. In one block, two categories share a key in a way that feels natural (e.g. *Flowers* and *Pleasant* on the left, *Insects* and *Unpleasant* on the right); in the other block the pairing is swapped (*Flowers* and *Unpleasant* on the left, *Insects* and *Pleasant* on the right). If the swapped pairing is slower, that difference in reaction time is the IAT effect. The real IAT has seven blocks, and we use a simplified version with two.
 
 - **Randomized factor**: the order of the words within each block. The two combined blocks (the "compatible" and the "swapped" pairing) differ in which categories share a key.
-- **Stimulus**: a word in the middle of the screen, with the two category labels shown in the top left and top right corner for the whole block, e.g. `"Flowers or Pleasant"` on the left and `"Insects or Unpleasant"` on the right. You'll need 4 words for each of the four categories (16 words in total). Because the labels change between blocks, put them in each `stimulus_list` object (e.g. `left_label` and `right_label`) next to the `word`, and build the screen inside a function with `jsPsych.evaluateTimelineVariable()`.
-- **Response**: **E** for the left category, **I** for the right category. The correct key for a word depends on the block, so each object in your list also stores its `correct_response` for that block.
+- **Stimulus**: a word in the middle of the screen, with the two category labels shown in the top left and top right corner for the whole block, e.g. `"Flowers or Pleasant"` on the left and `"Insects or Unpleasant"` on the right. You'll need 2 words for each of the four categories (8 words in total). Because the labels change between blocks, each object in the `stimulus_list` stores its own `left_label` and `right_label` next to the `text`, and you build the screen inside a function with `jsPsych.evaluateTimelineVariable()`.
+- **Response**: **E** for the left category, **I** for the right category. The correct key for a word depends on the block, so you need two lists (one per pairing), each with its own `correct_response`.
 - **Main block**: two parts, one per pairing, with a short instruction screen before each one. For the debrief, report overall accuracy and mean RT, plus the mean RT for each pairing.
-
 
 ---
 
 ## Independent Build Time
 
-Work through the specification for your chosen task. A few suggestions:
+Work through the specification for each of your three experiments, in order. A few suggestions:
 
 ::: {.callout-tip}
-## Suggested order
-1. Get a single stimulus trial working first (no practice/main split, no consent, no saving).  This is just to confirm the core response logic works and scores correctly.
+## Suggested order (for each experiment)
+1. Get a single stimulus trial working first (no practice/main split, no consent, no saving).  This is just to confirm the core response logic works and scores correctly.  If you're starting from session 3 solutions, then you can try to get the stimulis for the practice trials first.
 2. Add your `stimulus_list` and convert to `timeline_variables`.
 3. Add practice (with feedback) and main (without) blocks.
 4. Add consent, participant ID, and data saving.
-5. Add the debrief screen last — it depends on everything before it already working and tagging `phase`/`correct` correctly.
+5. Add the debrief screen last: it depends on everything before it already working and tagging `phase`/`correct` correctly.
+
+For Experiments 2 and 3, don't start from scratch: copy your finished Experiment 1 file, then change the stimuli, the keys, the instructions, and whatever is specific to that task.
 :::
 
 ::: {.callout-important}
 ## If you get stuck
-Check `cheatsheet.md` for the relevant syntax pattern first. If the *logic* (not just syntax) isn't clicking.  You can also as the tutors at session 4.
+Check `cheatsheet.md` for the relevant syntax pattern first. If the *logic* (not just syntax) isn't clicking, you can also look back at your Session 3 solutions, and bring your questions to the tutorial session.
 :::
 
 ::: {.callout-note}
 ## Worked solutions
-A complete worked solution for every task on the menu (Stroop, Flanker, lexical decision, IAT) will be posted on the [Templates & Materials](../materials.qmd) page the day after the session, which is a good way to compare approaches once you've built your own.
+A complete worked solution for every task (mental rotation, Flanker, lexical decision, Stroop, IAT) will be posted on the [Templates & Materials](../materials.qmd) page the day after the tutorial, which is a good way to compare approaches once you've built your own.
 :::
 
 ---
 
 ## Going Live
 
-A finished experiment sitting on your own laptop isn't yet something a participant elsewhere could run. Two pieces make that possible.
+A finished experiment sitting on your own laptop isn't yet something a participant elsewhere could run. Two pieces make that possible: a place to host the files, and a plan for getting the data back.
 
 ### Hosting: GitHub Pages
 
@@ -215,18 +286,18 @@ You should already have a GitHub account from the Session 3 homework. Here's the
 ::: {.callout-tip}
 ## Step-by-step: from project folder to live URL
 
-1. **Rename your main file to `index.html`.** GitHub Pages automatically serves a file called `index.html` at your site's root URL. If your file is still called `experiment.html`, rename it now.
+1. **Check your project folder.** It should contain your three experiment files (e.g. `mental_rotation.html`, `flanker.html`, `stroop.html`), the `jspsych/` folder, and the `images/` folder, all together. The three experiments share the same `jspsych/` and `images/` folders, so you only need to upload them once. (GitHub Pages serves a file called `index.html` at your site's root address. You can rename one experiment to `index.html` if you like, but you don't have to: every other file is reachable by its file name.)
 
 2. **Create a new repository.**
    - Go to <https://github.com/new>.
-   - Give it a name (e.g. `stroop-experiment`) with no spaces, lowercase is safest.
+   - Give it a name (e.g. `my-experiments`) with no spaces, lowercase is safest.
    - Set it to **Public** (GitHub Pages on a free account requires a public repository).
    - Leave "Add a README file" unchecked as you don't need one.
    - Click **Create repository**.
 
 3. **Upload your project files.**
    - On your new repository's page, click **"Add file" → "Upload files."**
-   - Drag your *entire* project folder's contents into the browser window — `index.html`, the `jspsych/` folder, `consent/` if you're using it, and any other files/folders. Modern GitHub supports dragging whole folders in at once; the folder structure is preserved.
+   - Drag your *entire* project folder's contents into the browser window: your experiment `.html` files, the `jspsych/` folder, the `images/` folder, `consent/` if you're using it, and any other files/folders. Modern GitHub supports dragging whole folders in at once; the folder structure is preserved.
    - Scroll down and click **"Commit changes."**
    - Double check afterwards that `jspsych/jspsych.js` and the other plugin files actually appear *inside* a `jspsych` folder in your repository, not loose at the top level as a common mistake is only dragging the files inside a folder without the folder itself, which breaks every `<script src="jspsych/...">` path.
 
@@ -236,14 +307,14 @@ You should already have a GitHub account from the Session 3 homework. Here's the
    - Under "Branch," select **`main`** and folder **`/ (root)`**, then click **Save**.
    - Wait 1–2 minutes. Refresh the Pages settings page and then a message will appear: *"Your site is live at https://your-username.github.io/your-repo-name/"*.
 
-5. **Test the link yourself first**, in a private window (also called incognito or InPrivate), before sharing it with anyone else.
+5. **Test each experiment's link yourself first**, in a private window (also called incognito or InPrivate), before sharing it with anyone else. The link is your site's address followed by the file name, e.g. `https://your-username.github.io/your-repo-name/flanker.html`.
 
    A private window starts with a clean slate: no saved cookies, no cached files, and usually no browser extensions. That matters for two reasons. First, your normal browser may keep an **old copy** of your page or of the `jspsych/` files, so you could think your latest upload is live when you are still looking at the previous version. Second, you see the page **exactly as a first-time participant would**. Open one with **Ctrl+Shift+N** (Chrome, Edge) or **Ctrl+Shift+P** (Firefox). On a Mac use **Cmd+Shift+N** (Chrome, Safari) or **Cmd+Shift+P** (Firefox). Then paste your link into it. Run the whole experiment once, including the data download at the end.
 :::
 
 ::: {.callout-note}
 ## Debugging corner
-If your live page shows a blank screen or a 404, the most common causes are: the repository is private (must be Public), you selected the wrong branch/folder when enabling Pages, or your file isn't actually named `index.html`. If images or the jsPsych library don't load, check that folder names in your `<script src="...">` and `<img src="...">` tags exactly match the folder names as uploaded as capitalization matters on GitHub Pages even if it didn't seem to on your own computer.
+If your live page shows a blank screen or a 404, the most common causes are: the repository is private (must be Public), you selected the wrong branch/folder when enabling Pages, or the link doesn't match the file name exactly (e.g. `Flanker.html` vs. `flanker.html`). If images or the jsPsych library don't load, check that folder names in your `<script src="...">` and `<img src="...">` tags exactly match the folder names as uploaded as capitalization matters on GitHub Pages even if it didn't seem to on your own computer.
 :::
 
 ### Saving data: how does the data get back to you?
@@ -260,7 +331,7 @@ JATOS and cognition.run are often mentioned together, but they are different thi
 
 ::: {.callout-note}
 ## Today's option: `.localSave()` + participants email you the files
-If you're recruiting through **ERAS** and sharing a GitHub Pages link that way, keep `.localSave()` exactly as you've used it. At the end of the experiment the participant's browser downloads their own data (your two CSV files), and you ask them to **email those files to you** afterwards.
+If you're recruiting through **ERAS** and sharing a GitHub Pages link that way, keep `.localSave()` exactly as you've used it. At the end of an experiment the participant's browser downloads their own data (your two CSV files, whose names start with the task, e.g. `flanker_...`), and you ask them to **email those files to you** afterwards.
 
 This only works smoothly if participants know about it *before* they start:
 
@@ -281,19 +352,19 @@ For a real study you would normally prefer automatic saving on a university serv
 
 ## Wrap-up: Run Each Other's Experiments
 
-Once your experiment is live, share your GitHub Pages link with a classmate and actually run their experiment as a real participant — press keys, make mistakes, read your own debrief screen. This is both a satisfying end to four sessions of building, and a genuine test that hosting and data saving actually worked, from someone else's computer rather than your own.
+Once your experiment is live, share one of your GitHub Pages links with a classmate and actually run their experiment as a real participant — press keys, make mistakes, read your own debrief screen. This is both a satisfying end to four sessions of building, and a genuine test that hosting and data saving actually worked, from someone else's computer rather than your own.
 
 ---
 
 ## Summary
 
-Over four sessions, you went from "what is an `<h1>` tag" to a complete, independently-built, publicly-hosted experiment with real data collection. Specifically, today you:
+Over four sessions, you went from "what is an `<h1>` tag" to a complete, independently-built, publicly-hosted experiment with real data collection. Specifically, in this session you:
 
-- Assembled a full experiment from a specification, choosing your own task.
-- Combined every technique from Sessions 1–3 — trials, timelines, timeline variables, consent, data saving, debriefing — without step-by-step guidance.
-- Took an experiment from your own laptop to a real, publicly accessible URL, with a clear plan for how the data gets back to you.
+- Assembled three full experiments from specifications: one with images, one with text, and one that builds each stimulus from two timeline variables.
+- Combined every technique from Sessions 1–3 — trials, timelines, timeline variables, preloading, consent, data saving, debriefing — without step-by-step guidance.
+- Took your experiments from your own laptop to real, publicly accessible URLs, with a clear plan for how the data gets back to you.
 
-Whatever you build today is yours to keep, adapt, and extend for a real pilot study, a class project, or simply as a working example the next time you need to build something similar in jsPsych.
+Whatever you build here is yours to keep, adapt, and extend for a real pilot study, a class project, or simply as a working example the next time you need to build something similar in jsPsych.
 
 :::::::
 
