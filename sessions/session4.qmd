@@ -40,7 +40,7 @@ You'll do most of the building **on your own, at home**, at your own pace. The t
 By the end of this session you will be able to:
 
 - Independently assemble a complete jsPsych experiment from a specification, without step-by-step instructions.
-- Build experiments with image stimuli, with text stimuli, and with stimuli that combine two timeline variables (mental rotation, Flanker or lexical decision, and Stroop or a simplified Implicit Association Test).
+- Build experiments with image stimuli, with text stimuli, and with stimuli that combine two timeline variables (mental rotation, Flanker or lexical decision, and Stroop).
 - Host finished experiments on GitHub Pages, so they could genuinely be run by remote participants.
 :::
 
@@ -120,7 +120,7 @@ You build **one experiment from each row** of this table, in this order. They ge
 |---|---|---|---|
 | **1** | **Images** | Almost nothing: the same code, with different images | Mental rotation (the images are provided) |
 | **2** | **Text** | `text` instead of `image`, and no preloading | **Choose one:** Flanker or lexical decision |
-| **3** | **Text built from two timeline variables** | A function and `evaluateTimelineVariable()` | **Choose one:** Stroop or a simplified IAT |
+| **3** | **Text built from two timeline variables** | A function and `evaluateTimelineVariable()` | Stroop |
 
 All of them have the same overall structure (instructions, practice, main block, one randomized factor), so the specification above applies identically to each.
 
@@ -179,12 +179,25 @@ Participants see a row of five arrows, and respond to the direction of the **mid
 Participants see a string of letters and decide whether it's a real word.
 
 - **Randomized factor**: lexicality (real word vs. made-up nonword).
-- **Stimulus**: plain text, e.g. `"TABLE"` vs. `"FLOOP"`. Write your own list of 8 real words and 8 nonwords, one object per line, with `category: "word"` or `category: "nonword"`.
+- **Stimulus**: plain text, one word or nonword per trial. Use the words in the table below.
 - **Response**: **F** for a real word, **J** for a made-up word.
 
-### Experiment 3: text built from two timeline variables (Stroop or IAT)
+Use these 16 stimuli. Working out how to turn them into a `stimulus_list` is part of the exercise: remember what each object needs (see Experiment 1 and the Flanker task above), and which `category` and `correct_response` each stimulus gets.
 
-In these tasks, one stimulus needs **two pieces of information** at once, so a single `jsPsych.timelineVariable()` is not enough.
+| Real words | Nonwords |
+|---|---|
+| TABLE | FLOOP |
+| CHAIR | BLERN |
+| RIVER | TRUSP |
+| MONEY | SPLIM |
+| BREAD | DROUM |
+| LIGHT | CHALP |
+| PLANT | VRENT |
+| HOUSE | WOLBE |
+
+### Experiment 3: text built from two timeline variables (Stroop)
+
+In the Stroop task, one stimulus needs **two pieces of information** at once (the word and the ink color), so a single `jsPsych.timelineVariable()` is not enough.
 
 ::: {.callout-important}
 ## A new wrinkle: combining two timeline variables
@@ -227,8 +240,6 @@ stimulus: function () {
 Yes. You could make one picture for every combination (for example, one image of the word RED in blue ink) and then use `jsPsych.timelineVariable("image")` exactly like Experiment 1. That works, but you'd need to create a file for every combination, and add a new file every time you change a word or a color. Building the stimulus from text in a function needs no image files, is easy to change, and is a technique you'll use a lot, so that is the way we practice here.
 :::
 
-**Choose one of these two:**
-
 #### Stroop task
 
 Participants see a color word (e.g. "RED") printed in an ink color that may or may not match the word, and respond to the **ink color**, ignoring the word.
@@ -236,15 +247,6 @@ Participants see a color word (e.g. "RED") printed in an ink color that may or m
 - **Randomized factor**: congruency (the word matches the ink color, or doesn't).
 - **Stimulus**: the word and the ink color, combined in a function (see above).
 - **Response**: one key per color (e.g. R / G / B / Y).
-
-#### Implicit Association Test (IAT), simplified
-
-Participants sort words into categories using just two keys. In one block, two categories share a key in a way that feels natural (e.g. *Flowers* and *Pleasant* on the left, *Insects* and *Unpleasant* on the right); in the other block the pairing is swapped (*Flowers* and *Unpleasant* on the left, *Insects* and *Pleasant* on the right). If the swapped pairing is slower, that difference in reaction time is the IAT effect. The real IAT has seven blocks, and we use a simplified version with two.
-
-- **Randomized factor**: the order of the words within each block. The two combined blocks (the "compatible" and the "swapped" pairing) differ in which categories share a key.
-- **Stimulus**: a word in the middle of the screen, with the two category labels shown in the top left and top right corner for the whole block, e.g. `"Flowers or Pleasant"` on the left and `"Insects or Unpleasant"` on the right. You'll need 2 words for each of the four categories (8 words in total). Because the labels change between blocks, each object in the `stimulus_list` stores its own `left_label` and `right_label` next to the `text`, and you build the screen inside a function with `jsPsych.evaluateTimelineVariable()`.
-- **Response**: **E** for the left category, **I** for the right category. The correct key for a word depends on the block, so you need two lists (one per pairing), each with its own `correct_response`.
-- **Main block**: two parts, one per pairing, with a short instruction screen before each one. For the debrief, report overall accuracy and mean RT, plus the mean RT for each pairing.
 
 ---
 
@@ -270,7 +272,7 @@ Check `cheatsheet.md` for the relevant syntax pattern first. If the *logic* (not
 
 ::: {.callout-note}
 ## Worked solutions
-A complete worked solution for every task (mental rotation, Flanker, lexical decision, Stroop, IAT) will be posted on the [Templates & Materials](../materials.qmd) page the day after the tutorial, which is a good way to compare approaches once you've built your own.
+A complete worked solution for every task (mental rotation, Flanker, lexical decision, Stroop) will be posted on the [Templates & Materials](../materials.qmd) page the day after the tutorial, which is a good way to compare approaches once you've built your own.
 :::
 
 ---
