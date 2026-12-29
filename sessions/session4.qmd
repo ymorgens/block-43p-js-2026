@@ -170,7 +170,7 @@ const main_stimulus_trial = {
 Participants see a row of five arrows, and respond to the direction of the **middle arrow only**.
 
 - **Randomized factor**: congruency (the other arrows point the same way as the middle one, or the opposite way).
-- **Stimulus**: plain text arrows, e.g. `"←←←←←"` (congruent, middle arrow points left) and `"→→←→→"` (incongruent, middle arrow points left). The whole row is one piece of text, so there is only one timeline variable.
+- **Stimulus**: plain text arrows, e.g. `"<<<<<"` (congruent, middle arrow points left) and `">><>>"` (incongruent, middle arrow points left). The whole row is one piece of text, so there is only one timeline variable.
 - **Response**: **F** for left, **J** for right.
 
 
@@ -344,7 +344,7 @@ Two privacy points. Use an **anonymous participant ID** (no names inside the fil
 :::
 
 ::: {.callout-tip}
-## Why not use this for a real study?
+## Saving on a university server is the preferred way
 For a real study you would normally prefer automatic saving on a university server or JATOS: nothing depends on a participant remembering to send an email, and no data ever sits in an inbox. Email is a reasonable, honest fallback when those aren't available, which is the situation here.
 :::
 
