@@ -338,6 +338,7 @@ You will not do this in the course, but it helps to know what these options invo
 **JATOS** (you or your university runs the server)
 
 - You add one line to the `<head>` of your experiment, `<script src="jatos.js"></script>`, and in the whole-experiment `on_finish` you send the data to the server (for example with `jatos.submitResultData(jsPsych.data.get().json())`) instead of calling `.localSave()`.
+- You start the experiment inside `jatos.onLoad(() => { jsPsych.run(timeline); });` instead of calling `jsPsych.run(timeline)` directly, so jsPsych waits until JATOS is ready.
 - You upload your experiment folder to the JATOS server as a *study*. JATOS gives you a link for your participants, and their data collects on the server, where you download it.
 - The experiment is run from the JATOS server, not from GitHub Pages. You need access to a server, which usually means asking your IT department and your ethics committee.
 - The exact function names depend on the JATOS version, so follow the jsPsych instructions in the JATOS documentation.
@@ -346,7 +347,9 @@ You will not do this in the course, but it helps to know what these options invo
 
 - You paste your jsPsych code into their online editor and upload your images there. They host the experiment and store the data.
 - You download the data as a CSV file from your dashboard, and participants have nothing to email.
-- It uses its own version of jsPsych, so check that your plugins still work, and check where the data is stored and whether your faculty's data-management rules allow it. Free accounts have limits.
+- You remove the saving code from your whole-experiment `on_finish` (and with it `participant_id_value` and `build_timestamp()`, which only exist to name the files). You do not need `.localSave()`, because the platform stores the data itself. Keep `addProperties()`, so the participant ID is still a column in the data.
+- You get one full dataset instead of two files. To get your "responses only" data, keep the rows where `phase` is `practice` or `main` in your analysis, which is the same filter you used in the experiment.
+- Your files are not uploaded as they are: you paste your JavaScript into their editor, and they load jsPsych and the plugins for you, so the `<script>` tags in your `<head>` are not used. It uses its own version of jsPsych, so check that your plugins still work, and check where the data is stored and whether your faculty's data-management rules allow it. Free accounts have limits.
 
 **Why we use `.localSave()` here:** it needs no server, no account and no approval, so everyone can finish the whole chain from code to hosted experiment to data file within this course.
 :::
